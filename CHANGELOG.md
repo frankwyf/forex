@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 0.3.0 candidate
+
+- Record recent collection runs and per-instrument outcomes, with atomic snapshot publication and late-run protection.
+- Display recent data provenance, failures and observed quality warnings.
+- Update Django, Soup Sieve and bundled ECharts security dependencies.
+- Add dependency and workflow security gates, scoped component inventory and release provenance verification.
+- Add an offline explanation contract and synthetic evaluation cases. No model service is enabled.
+
+The new migration adds collection metadata tables. Existing market rows are preserved and have unknown provenance until a successful run.
+
 ## 0.2.0 — 2026-10-22
 
 See [release notes](docs/releases/v0.2.0.md) for the offline demo, chart contract fixes, production configuration guards, isolated checks, cross-platform CI and verified source archives.
