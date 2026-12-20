@@ -1,3 +1,4 @@
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
@@ -18,11 +19,11 @@ class CollectionMigrationTests(TransactionTestCase):
         with TemporaryDirectory() as temp:
             backup = Path(temp) / "backup.sqlite3"
             restored = Path(temp) / "restored.sqlite3"
-            with sqlite3.connect(connection.settings_dict["NAME"]) as source, sqlite3.connect(backup) as target:
+            with closing(sqlite3.connect(connection.settings_dict["NAME"])) as source, closing(sqlite3.connect(backup)) as target:
                 source.backup(target)
-            with sqlite3.connect(f"{backup.as_uri()}?mode=ro", uri=True) as source, sqlite3.connect(restored) as target:
+            with closing(sqlite3.connect(f"{backup.as_uri()}?mode=ro", uri=True)) as source, closing(sqlite3.connect(restored)) as target:
                 source.backup(target)
-            with sqlite3.connect(f"{restored.as_uri()}?mode=ro", uri=True) as check:
+            with closing(sqlite3.connect(f"{restored.as_uri()}?mode=ro", uri=True)) as check:
                 self.assertEqual(check.execute("PRAGMA integrity_check").fetchone()[0], "ok")
                 self.assertEqual(check.execute(
                     "SELECT symbol, close FROM scheduledTask_recentdata"
