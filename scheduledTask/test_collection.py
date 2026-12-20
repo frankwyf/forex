@@ -89,8 +89,11 @@ class CollectionTests(TestCase):
         self.assertEqual(RecentSnapshot.objects.get(pk=1).run.results.get().quality, "coverage_gap")
 
     def test_recent_page_shows_failure_and_success(self):
-        self.publish(self.rows)
-        collect_recent_snapshot(lambda: None)
+        # Windows clocks can return the same timestamp for consecutive runs.
+        with patch("scheduledTask.collection.timezone.now", return_value=self.now):
+            self.publish(self.rows)
+        with patch("scheduledTask.collection.timezone.now", return_value=self.now + timedelta(seconds=1)):
+            collect_recent_snapshot(lambda: None)
         response = self.client.get("/visual/recent/")
         self.assertContains(response, "Last successful collection")
         self.assertContains(response, "latest collection failed")
