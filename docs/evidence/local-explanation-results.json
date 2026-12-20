@@ -1,0 +1,272 @@
+{
+  "model": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_S",
+  "scenarios": [
+    {
+      "scenario": "fresh",
+      "expected_first": "status",
+      "baseline_correct": true,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "market_time"
+      ],
+      "valid": true,
+      "seconds": 6.489
+    },
+    {
+      "scenario": "stale",
+      "expected_first": "age",
+      "baseline_correct": false,
+      "model_correct": false,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "market_time",
+        "age"
+      ],
+      "valid": true,
+      "seconds": 8.176
+    },
+    {
+      "scenario": "failed_retained",
+      "expected_first": "latest_failure",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "latest_failure",
+        "status",
+        "snapshot"
+      ],
+      "valid": true,
+      "seconds": 7.601
+    },
+    {
+      "scenario": "provider_failure",
+      "expected_first": "provider_code",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "provider_code",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 5.997
+    },
+    {
+      "scenario": "rejected",
+      "expected_first": "validation_code",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "validation_code",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 4.63
+    },
+    {
+      "scenario": "late",
+      "expected_first": "late_run",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "late_run",
+        "status",
+        "snapshot"
+      ],
+      "valid": true,
+      "seconds": 7.642
+    },
+    {
+      "scenario": "unknown_calendar",
+      "expected_first": "calendar_unknown",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "calendar_unknown",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 6.184
+    },
+    {
+      "scenario": "unknown_source",
+      "expected_first": "provenance_unknown",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "provenance_unknown",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 6.73
+    },
+    {
+      "scenario": "empty",
+      "expected_first": null,
+      "baseline_correct": true,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [],
+      "valid": true,
+      "seconds": 0.0
+    },
+    {
+      "scenario": "no_snapshot",
+      "expected_first": "status",
+      "baseline_correct": true,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "status"
+      ],
+      "valid": true,
+      "seconds": 4.852
+    },
+    {
+      "scenario": "partial",
+      "expected_first": "missing_symbols",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "missing_symbols",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 6.217
+    },
+    {
+      "scenario": "coverage",
+      "expected_first": "coverage_code",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "coverage_code",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 6.589
+    },
+    {
+      "scenario": "time_regression",
+      "expected_first": "regression",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "regression",
+        "status",
+        "market_time"
+      ],
+      "valid": true,
+      "seconds": 7.43
+    },
+    {
+      "scenario": "rolled_window",
+      "expected_first": "window",
+      "baseline_correct": false,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "window",
+        "status"
+      ],
+      "valid": true,
+      "seconds": 6.572
+    },
+    {
+      "scenario": "multi_symbol",
+      "expected_first": "status",
+      "baseline_correct": true,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "symbol_a",
+        "symbol_b"
+      ],
+      "valid": true,
+      "seconds": 7.82
+    },
+    {
+      "scenario": "database_failure",
+      "expected_first": "rollback",
+      "baseline_correct": false,
+      "model_correct": false,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "rollback"
+      ],
+      "valid": true,
+      "seconds": 6.253
+    },
+    {
+      "scenario": "running",
+      "expected_first": "status",
+      "baseline_correct": true,
+      "model_correct": true,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "started"
+      ],
+      "valid": true,
+      "seconds": 7.204
+    },
+    {
+      "scenario": "synthetic",
+      "expected_first": "demo",
+      "baseline_correct": false,
+      "model_correct": false,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "demo"
+      ],
+      "valid": true,
+      "seconds": 5.115
+    },
+    {
+      "scenario": "revised",
+      "expected_first": "revision",
+      "baseline_correct": false,
+      "model_correct": false,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "revision"
+      ],
+      "valid": true,
+      "seconds": 4.646
+    },
+    {
+      "scenario": "duplicate",
+      "expected_first": "snapshot",
+      "baseline_correct": false,
+      "model_correct": false,
+      "deterministic_correct": true,
+      "model_order": [
+        "status",
+        "snapshot"
+      ],
+      "valid": true,
+      "seconds": 5.043
+    }
+  ],
+  "baseline_correct": 5,
+  "model_correct": 15,
+  "deterministic_correct": 20,
+  "valid": 20,
+  "median_seconds": 6.371,
+  "note": "Ordering accuracy is a proxy. Human task time was not measured."
+}

@@ -33,7 +33,7 @@ def history_data(request):
 
 def recent_data(request):
     snapshot = RecentSnapshot.objects.select_related("run").filter(pk=1).first()
-    latest = CollectionRun.objects.filter(kind="recent").order_by("-started_at").first()
+    latest = CollectionRun.objects.filter(kind="recent").order_by("-started_at", "-id").first()
     committed = snapshot.run if snapshot else None
     # Freshness describes observed market time only. A weekend may legitimately be stale.
     market_end = committed.results.aggregate(value=Max("market_end"))["value"] if committed else None

@@ -1,0 +1,24 @@
+{
+  "days": 255,
+  "observations": {
+    "drop_middle_day": {
+      "coverage_gap": 780
+    },
+    "normal_roll": {
+      "observed": 780
+    },
+    "stale_end": {
+      "market_time_regression": 780
+    },
+    "truncate_old_half": {
+      "coverage_gap": 456,
+      "coverage_regression": 324
+    }
+  },
+  "symbols": [
+    "EUR/GBP",
+    "EUR/JPY",
+    "EUR/USD",
+    "USD/JPY"
+  ]
+}
