@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — 0.3.0 candidate
+## 0.3.1 — 2026-12-20
+
+- Add reproducible daily reference-rate quality and local explanation evaluations.
+- Keep deterministic explanations after the local model comparison.
+- Stabilize latest-run selection and the Windows clock-sensitive test.
+
+## 0.3.0 — 2026-12-20
 
 - Record recent collection runs and per-instrument outcomes, with atomic snapshot publication and late-run protection.
 - Display recent data provenance, failures and observed quality warnings.
