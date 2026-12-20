@@ -5,23 +5,25 @@ import json
 
 from django.db.models import Max, Min
 from django.conf import settings
+from django.utils import timezone as django_timezone
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 from pyecharts import options as opts
 from pyecharts.charts import Line
 
-from scheduledTask.models import HistoricalData, RecentData
+from scheduledTask.models import CollectionRun, HistoricalData, RecentData, RecentSnapshot
+from scheduledTask.explanations import explain
 from .forms import HistoricalChartQuery, RecentChartQuery
 
 
-def _data_page(request, model, template):
+def _data_page(request, model, template, **extra_context):
     symbols = list(model.objects.order_by("symbol").values_list("symbol", flat=True).distinct())
     default_symbol = "USD/JPY" if "USD/JPY" in symbols else symbols[0] if symbols else None
     date_range = model.objects.aggregate(min_date=Min("date"), max_date=Max("date"))
     return render(request, template, {
         "symbols": symbols, "default_symbol": default_symbol, "date_range": date_range,
-        "demo_mode": settings.DEMO_MODE,
+        "demo_mode": settings.DEMO_MODE, **extra_context,
     })
 
 
@@ -30,7 +32,28 @@ def history_data(request):
 
 
 def recent_data(request):
-    return _data_page(request, RecentData, "recent_data.html")
+    snapshot = RecentSnapshot.objects.select_related("run").filter(pk=1).first()
+    latest = CollectionRun.objects.filter(kind="recent").order_by("-started_at").first()
+    committed = snapshot.run if snapshot else None
+    # Freshness describes observed market time only. A weekend may legitimately be stale.
+    market_end = committed.results.aggregate(value=Max("market_end"))["value"] if committed else None
+    status = {
+        "snapshot": committed,
+        "market_end": market_end,
+        "stale": bool(market_end and django_timezone.now() - market_end > timedelta(days=3)),
+        "latest_run": latest,
+        "latest_failed": bool(latest and latest.status in {
+            CollectionRun.Status.FAILED, CollectionRun.Status.REJECTED,
+        }),
+    }
+    # Render only application-owned evidence. No model adapter is enabled.
+    facts = {}
+    if committed:
+        facts["committed"] = "The displayed data comes from the last committed run."
+    if status["latest_failed"]:
+        facts["failure"] = "The most recent run did not replace the displayed data."
+    status["explanation"] = [facts[key] for key in explain(facts, "recent-status")]
+    return _data_page(request, RecentData, "recent_data.html", status=status)
 
 
 def _invalid_query(form):
@@ -50,8 +73,9 @@ def _chart_response(data, title, date_format):
             label_opts=opts.LabelOpts(is_show=False),
         )
     line.set_global_opts(
-        title_opts=opts.TitleOpts(title=title),
-        datazoom_opts=[opts.DataZoomOpts()],
+        title_opts=opts.TitleOpts(title=title, pos_left="3%", pos_top="2%"),
+        legend_opts=opts.LegendOpts(pos_top="2%", pos_right="5%"),
+        datazoom_opts=[opts.DataZoomOpts(pos_bottom="3%")],
         yaxis_opts=opts.AxisOpts(
             type_="value", is_scale=True,
             splitline_opts=opts.SplitLineOpts(is_show=True),

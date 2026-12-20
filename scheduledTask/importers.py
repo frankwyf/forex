@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 from django.db import transaction
 
-from .models import HistoricalData, RecentData
+from .models import HistoricalData, RecentData, RecentSnapshot
 
 
 HISTORICAL_FILE_SYMBOLS = {
@@ -205,12 +205,10 @@ def _validated_recent_rows(csv_path: Path, symbol: str) -> list[RecentData]:
     return list(rows_by_timestamp.values())
 
 
-def replace_recent_data_from_csv(directory: str | Path) -> int:
-    """Replace recent market rows only after validating a complete provider batch.
+def validated_recent_batch(directory: str | Path) -> list[RecentData]:
+    """Return recent rows only after validating a complete provider batch.
 
-    Repeated timestamps within a provider file collapse to the last row. The
-    existing dataset is replaced atomically after every expected file and row
-    has passed validation.
+    Repeated timestamps within a provider file collapse to the last row.
     """
     directory = Path(directory)
     if not directory.is_dir():
@@ -241,8 +239,14 @@ def replace_recent_data_from_csv(directory: str | Path) -> int:
     if not rows:
         raise ValueError("Recent data batch contains no rows")
 
+    return rows
+
+
+def replace_recent_data_from_csv(directory: str | Path) -> int:
+    rows = validated_recent_batch(directory)
     with transaction.atomic():
         RecentData.objects.all().delete()
         RecentData.objects.bulk_create(rows)
-
+        # Direct imports have no collection-run provenance.
+        RecentSnapshot.objects.filter(pk=1).update(run=None)
     return len(rows)
