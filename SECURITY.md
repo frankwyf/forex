@@ -2,26 +2,23 @@
 
 ## Supported Versions
 
-Security fixes target the latest 0.2.x release and the default branch. This is a local research application; public deployment needs a separate security review.
+Security fixes target the latest 0.3.x release and the default branch. This is a local research application; public deployment needs a separate security review.
 
 | Version | Supported |
 | ------- | --------- |
 | main    | Yes       |
-| 0.2.x (latest patch) | Yes |
+| 0.3.x (latest patch) | Yes |
+| 0.2.x | No |
 | 0.1.x | No |
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability, please report it responsibly.
 
-Preferred process:
-
-1. Do not open a public issue with exploit details.
-2. Contact maintainers through a private channel.
-3. Provide clear reproduction steps, impact, and affected files.
-4. Allow maintainers a reasonable time to investigate and patch.
-
-If no private channel is available yet, open a minimal public issue requesting a secure contact path without disclosing sensitive details.
+Use GitHub's private reporting form under **Security → Advisories → Report a vulnerability**.
+Include affected versions, impact, and minimal reproduction steps. Avoid public issues
+with exploit details. If the form is unavailable, open a minimal public issue requesting
+a secure contact path without disclosing sensitive details.
 
 ## Response Process
 
