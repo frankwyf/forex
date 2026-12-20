@@ -4,7 +4,8 @@ from django_apscheduler.models import DjangoJob
 from apscheduler.schedulers.background import BackgroundScheduler
 from django_apscheduler.jobstores import DjangoJobStore, register_job, register_events
 from .DataCollector import collectHistoryData, collectRecentData, collectTrainingData
-from .importers import replace_historical_data_from_csv, replace_recent_data_from_csv
+from .importers import replace_historical_data_from_csv
+from .collection import collect_recent_snapshot
 from django.db.utils import OperationalError, ProgrammingError
 
 logger = logging.getLogger('scheduler')
@@ -40,22 +41,7 @@ def collect_history_data():
 # Task 2: Run every half an hour to collect recent data, weekdays only
 @register_job(scheduler, 'cron', id='collect_recent_data', minute='*/30', day_of_week='mon-fri')
 def collect_recent_data():
-    batch_directory = None
-    try:
-        batch_directory = collectRecentData()
-        if not batch_directory:
-            logger.error("Recent collection was incomplete; preserving the existing dataset")
-            return 0
-
-        imported_count = replace_recent_data_from_csv(batch_directory)
-        logger.info("Replaced recent dataset with %s validated rows", imported_count)
-        return imported_count
-    except Exception:
-        logger.exception("Recent collection or import failed; preserving the existing dataset")
-        return 0
-    finally:
-        if batch_directory:
-            shutil.rmtree(batch_directory, ignore_errors=True)
+    return collect_recent_snapshot(collectRecentData, with_report=True)
         
 # Task 3: Run every hour to collect training data, weekdays only      
 @register_job(scheduler, 'cron', id='collect_training_data', minute=45, day_of_week='mon-fri')

@@ -23,6 +23,30 @@
             <div class="pill">{% if date_range.min_date %}Stored: {{ date_range.min_date|date:"Y-m-d" }} → {{ date_range.max_date|date:"Y-m-d" }} UTC{% else %}No stored data{% endif %}</div>
         </header>
 
+        {% if status.snapshot %}
+        <section class="empty-state" aria-label="Collection status">
+            <h2>Last successful collection</h2>
+            <p>Committed {{ status.snapshot.committed_at|date:"Y-m-d H:i" }} UTC.
+               Run {{ status.snapshot.id }}.</p>
+            {% if status.market_end %}
+            <p>Latest market observation {{ status.market_end|date:"Y-m-d H:i" }} UTC.</p>
+            {% endif %}
+            {% if status.stale %}
+            <p>Market observations are older than three days. Market closures may explain the delay.</p>
+            {% endif %}
+            {% for result in status.snapshot.results.all %}
+              {% if result.quality == "coverage_regression" or result.quality == "market_time_regression" or result.quality == "coverage_gap" %}
+              <p>Observed quality warning for {{ result.symbol }} · {{ result.quality }}</p>
+              {% endif %}
+            {% endfor %}
+        </section>
+        {% elif not demo_mode %}
+        <p>Collection provenance is unknown for the stored data.</p>
+        {% endif %}
+        {% if status.latest_failed %}
+        <p class="empty-state">The latest collection failed or was rejected ({{ status.latest_run.id }} · {{ status.latest_run.error_code }}). {% if status.snapshot %}The last committed data remains available.{% endif %}</p>
+        {% endif %}
+        {% for fact in status.explanation %}<p>{{ fact }}</p>{% endfor %}
         {% if demo_mode %}
         <section class="empty-state" aria-label="Synthetic demo notice">
             <h2>Synthetic demo data</h2>
@@ -121,7 +145,7 @@
                         chartInstance = echarts.init(document.getElementById('chart'));
                     }
                     chartInstance.setOption(parsed, true);
-                    setStatus('Updated just now', 'is-ready');
+                    setStatus('Chart loaded', 'is-ready');
                 })
                 .catch(error => {
                     console.error(error);

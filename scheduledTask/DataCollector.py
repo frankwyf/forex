@@ -77,10 +77,10 @@ def collectHistoryData(directory=None):
         return None
     return batch_directory
 
-def collectRecentData(directory=None):
+def collectRecentData(directory=None, report=None, today=None):
     """Collect all recent providers into an isolated batch, or return None."""
     logger.debug("*****************Collecting recent data*****************")
-    today = _today_utc()
+    today = today or _today_utc()
     start_date = today - datetime.timedelta(days=59)
 
     directory = Path(directory) if directory is not None else Path(__file__).resolve().parent / "RecentData"
@@ -113,10 +113,14 @@ def collectRecentData(directory=None):
                 raise ValueError("provider returned no recent rows")
             frame.to_csv(temporary_path)
             os.replace(temporary_path, csv_path)
+            if report:
+                report(filename, "collected")
             logger.info("Collected recent data for %s", ticker)
-        except Exception as exc:
+        except Exception:
             failures.append(ticker)
-            logger.error("(Recent) Error fetching data for %s: %s", ticker, exc)
+            if report:
+                report(filename, "provider_failed")
+            logger.error("(Recent) Error fetching data for %s", ticker)
             try:
                 temporary_path.unlink(missing_ok=True)
             except OSError:
