@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone as datetime_timezone
+from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 import sqlite3
@@ -63,10 +63,11 @@ class CollectionTests(TestCase):
         self.publish(self.rows)
         run = RecentSnapshot.objects.get(pk=1).run
         candidate = {"EUR/USD": {"market_end": self.now, "candidate_rows": 2}}
-        self.assertEqual(recent_quality(candidate, run, self.now.date() + timedelta(days=1)), {})
+        self.assertEqual(recent_quality(candidate, run, self.now.date() + timedelta(days=1)),
+                         {"EUR/USD": "observed"})
 
     def test_missing_observed_day_is_flagged_without_calendar_assumptions(self):
-        anchor = datetime(2024, 1, 10, 12, tzinfo=datetime_timezone.utc)
+        anchor = self.now.replace(hour=12, minute=0, second=0, microsecond=0)
         rows = [
             RecentData(symbol="EUR/USD", date=anchor - timedelta(days=day, minutes=i),
                        open=1, high=2, low=1, close=2)
@@ -74,6 +75,17 @@ class CollectionTests(TestCase):
         ]
         self.publish(rows)
         self.publish(rows[:20] + rows[30:])
+        self.assertEqual(RecentSnapshot.objects.get(pk=1).run.results.get().quality, "coverage_gap")
+
+    def test_missing_leading_day_is_flagged_when_still_in_requested_window(self):
+        now = self.now
+        rows = [
+            RecentData(symbol="EUR/USD", date=now - timedelta(days=day), open=1, high=2, low=1, close=2)
+            for day in range(5)
+        ]
+        self.publish(rows)
+        # The candidate omits the earliest observed day but retains the latest.
+        self.publish(rows[:4])
         self.assertEqual(RecentSnapshot.objects.get(pk=1).run.results.get().quality, "coverage_gap")
 
     def test_recent_page_shows_failure_and_success(self):

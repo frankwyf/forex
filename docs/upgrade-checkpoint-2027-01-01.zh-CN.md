@@ -20,7 +20,7 @@
 
 ## 本地验证证据
 
-- `python scripts/verify.py` 通过 72 项，失败 0，跳过 0。包含独立 SQLite 锁冲突、
+- `python scripts/verify.py` 通过 74 项，失败 0，跳过 0。包含独立 SQLite 锁冲突、
   迟到任务、旧结构迁移和备份恢复。
 - `python -m pip check` 通过。首次 pip-audit 发现 soupsieve 3.0.3 的
   CVE-2026-126190，更新至 4.0.0 后重新审计未发现已知漏洞。
@@ -30,10 +30,13 @@
 - CycloneDX 清单生成成功。清单只覆盖生成时的 Python 环境及 ECharts。
 - 从干净提交构建 0.3.0 源码包、校验和、清单，并通过本地清单验证。
   GitHub 签名与发布权限尚未验证。
+- `python scripts/rehearse_release.py` 在临时 Git 仓库创建合成标签，构建源码包，
+  解压后运行隔离测试，并验证篡改制品会被拒绝。来源验证命令的参数及失败传播由模拟测试覆盖。
 
 ## 恢复步骤
 
-1. 2027-01-01 额度重置后检查 GitHub Actions 计费及运行权限。日期只是预计重置时间，实际以账户状态为准。
+1. 2027-01-05 16:00（北京时间）续跑时检查 GitHub Actions 计费及运行权限。
+   额度预计于 1 月 1 日重置，实际以账户状态为准。
 2. 使用外置盘环境运行 `python -m pip check` 和 `python scripts/verify.py`，并运行
    `python scripts/browser_smoke.py --chrome '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --interactions`。
 3. 检查本地分支与远程提交差异。确认授权后推送分支并开 PR，等待四个 CI 组合及 Security checks。

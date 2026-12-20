@@ -12,6 +12,11 @@ Releases are source distributions of the Django application, not PyPI packages o
 
 A local preview can be built with python scripts/build_release.py --output dist from a clean committed checkout. With --tag vX.Y.Z, the builder also enforces tag/version and commit equality.
 
+Run `python scripts/rehearse_release.py` from a clean commit for a disposable local tag,
+archive, checksum, extracted-source test and tamper-rejection rehearsal. It creates no
+tags in the project repository and performs no network requests. GitHub signing and
+publication require a separate authorized rehearsal.
+
 The builder rejects tracked .env, SQLite databases, log files and .venv contents. Untracked files are excluded by git archive. File-name checks are defense in depth and are not a full secret scanner.
 
 Third-party actions are pinned to official upstream revisions. The build job receives OIDC and attestation permissions to sign its output. Only the final release job receives contents:write. The release workflow does not deploy an application or modify an operator's database.

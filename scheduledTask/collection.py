@@ -57,7 +57,7 @@ def collect_recent_snapshot(collector, *, with_report=False):
             CollectionResult.objects.bulk_create([
                 CollectionResult(
                     run=run, symbol=symbol, written_rows=values["candidate_rows"],
-                    quality=quality_error.get(symbol, "observed" if previous_run else "unknown"), **values
+                    quality=quality_error.get(symbol, "unknown"), **values
                 )
                 for symbol, values in results.items()
             ])

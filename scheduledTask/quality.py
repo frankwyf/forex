@@ -1,5 +1,7 @@
 """Observe changes against the last committed rolling snapshot."""
 
+from datetime import datetime, time, timezone
+
 from django.db.models.functions import TruncDate
 
 from .models import CollectionResult, RecentData
@@ -18,6 +20,7 @@ def recent_quality(results, previous_run, requested_start, candidate_rows=()):
         baseline = previous.get(symbol)
         if not baseline or not baseline.market_end:
             continue
+        observations[symbol] = "observed"
         if candidate["market_end"] < baseline.market_end:
             observations[symbol] = "market_time_regression"
             continue
@@ -29,7 +32,8 @@ def recent_quality(results, previous_run, requested_start, candidate_rows=()):
         if candidate_days.get(symbol):
             old_days = {
                 day for day in RecentData.objects.filter(
-                    symbol=symbol, date__gte=candidate["market_start"],
+                    symbol=symbol,
+                    date__gte=datetime.combine(requested_start, time.min, tzinfo=timezone.utc),
                     date__lte=candidate["market_end"],
                 ).annotate(day=TruncDate("date")).values_list("day", flat=True).distinct()
             }
