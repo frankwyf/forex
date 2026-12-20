@@ -32,6 +32,8 @@
   GitHub 签名与发布权限尚未验证。
 - `python scripts/rehearse_release.py` 在临时 Git 仓库创建合成标签，构建源码包，
   解压后运行隔离测试，并验证篡改制品会被拒绝。来源验证命令的参数及失败传播由模拟测试覆盖。
+- ECharts 5.6.0 与 6.1.0 使用相同合成 OHLC 数据完成并排渲染。图例和标题已显式定位，
+  保留 [视觉对照](images/echarts-comparison.png)。配色与轴线样式随版本变化。
 
 ## 恢复步骤
 

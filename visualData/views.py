@@ -73,8 +73,9 @@ def _chart_response(data, title, date_format):
             label_opts=opts.LabelOpts(is_show=False),
         )
     line.set_global_opts(
-        title_opts=opts.TitleOpts(title=title),
-        datazoom_opts=[opts.DataZoomOpts()],
+        title_opts=opts.TitleOpts(title=title, pos_left="3%", pos_top="2%"),
+        legend_opts=opts.LegendOpts(pos_top="2%", pos_right="5%"),
+        datazoom_opts=[opts.DataZoomOpts(pos_bottom="3%")],
         yaxis_opts=opts.AxisOpts(
             type_="value", is_scale=True,
             splitline_opts=opts.SplitLineOpts(is_show=True),
