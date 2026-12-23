@@ -336,3 +336,30 @@ body {
         min-height: 300px;
     }
 }
+
+.evidence-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.evidence-actions button {
+    background: #24354d;
+    color: #fff;
+    border: 1px solid #64748b;
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    cursor: pointer;
+}
+
+.evidence-actions button:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+#evidence-detail {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 22rem;
+    overflow: auto;
+}

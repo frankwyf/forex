@@ -22,7 +22,7 @@ def main():
                    DJANGO_LOAD_ENV_FILE="0", DJANGO_DEMO_MODE="1", DJANGO_DEBUG="True",
                    DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1",
                    DJANGO_SECRET_KEY="synthetic-browser-test-key", FOREX_VERIFY_DIR=temp)
-        for command in (["migrate", "--noinput"], ["seed_demo"]):
+        for command in (["migrate", "--noinput"], ["seed_demo", "--evidence-scenario"]):
             subprocess.run([sys.executable, "manage.py", *command], cwd=root, env=env, check=True)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))

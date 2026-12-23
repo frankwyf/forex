@@ -23,30 +23,6 @@
             <div class="pill">{% if date_range.min_date %}Stored: {{ date_range.min_date|date:"Y-m-d" }} → {{ date_range.max_date|date:"Y-m-d" }} UTC{% else %}No stored data{% endif %}</div>
         </header>
 
-        {% if status.snapshot %}
-        <section class="empty-state" aria-label="Collection status">
-            <h2>Last successful collection</h2>
-            <p>Committed {{ status.snapshot.committed_at|date:"Y-m-d H:i" }} UTC.
-               Run {{ status.snapshot.id }}.</p>
-            {% if status.market_end %}
-            <p>Latest market observation {{ status.market_end|date:"Y-m-d H:i" }} UTC.</p>
-            {% endif %}
-            {% if status.stale %}
-            <p>Market observations are older than three days. Market closures may explain the delay.</p>
-            {% endif %}
-            {% for result in status.snapshot.results.all %}
-              {% if result.quality == "coverage_regression" or result.quality == "market_time_regression" or result.quality == "coverage_gap" %}
-              <p>Observed quality warning for {{ result.symbol }} · {{ result.quality }}</p>
-              {% endif %}
-            {% endfor %}
-        </section>
-        {% elif not demo_mode %}
-        <p>Collection provenance is unknown for the stored data.</p>
-        {% endif %}
-        {% if status.latest_failed %}
-        <p class="empty-state">The latest collection failed or was rejected ({{ status.latest_run.id }} · {{ status.latest_run.error_code }}). {% if status.snapshot %}The last committed data remains available.{% endif %}</p>
-        {% endif %}
-        {% for fact in status.explanation %}<p>{{ fact }}</p>{% endfor %}
         {% if demo_mode %}
         <section class="empty-state" aria-label="Synthetic demo notice">
             <h2>Synthetic demo data</h2>
@@ -83,12 +59,29 @@
             </form>
         </section>
 
+        <section class="panel" aria-label="Market evidence" aria-live="polite">
+            <h2>Market evidence</h2>
+            <p id="evidence-status">Select a symbol to inspect its data.</p>
+            <div class="evidence-actions">
+                <button type="button" data-question="freshness">When was this updated?</button>
+                <button type="button" data-question="failure">Why might it be delayed?</button>
+                <button type="button" data-question="change">What changed in this range?</button>
+            </div>
+            <p id="evidence-answer"></p>
+            <a id="chart-link" href="#chart-wrap" hidden>Inspect selected chart range</a>
+            <details>
+                <summary>Supporting evidence</summary>
+                <pre id="evidence-detail"></pre>
+                <a id="run-link" hidden>View collection run</a>
+            </details>
+        </section>
+
         <section class="panel chart-panel">
             <div class="chart-panel-header">
                 <p class="chart-caption">Use time range to quickly compare near-term movements.</p>
                 <p id="chart-status" class="status-chip">Idle</p>
             </div>
-            <div id="chart-wrap" class="chart-wrap">
+            <div id="chart-wrap" class="chart-wrap" tabindex="-1">
                 <div id="chart"></div>
             </div>
         </section>
@@ -118,42 +111,99 @@
             }
         }
 
-        function loadChart() {
-            var symbol = document.getElementById('symbol').value;
-            if (!symbol) {
-                setStatus('No symbol available', 'is-error');
+        var requestSequence = 0;
+        var currentEvidence = null;
+        var currentQuestion = 'freshness';
+
+        function answerQuestion() {
+            const evidence = currentEvidence;
+            const answer = document.getElementById('evidence-answer');
+            if (!evidence) {
+                answer.textContent = 'Evidence is unavailable.';
                 return;
             }
-            var time_range = document.getElementById('time_range').value;
-            var url = `/visual/get_recent_chart/?symbol=${symbol}&time_range=${time_range}`;
+            if (currentQuestion === 'freshness') {
+                answer.textContent = evidence.symbol + ' last observation ' + evidence.market_end + ' (UTC).';
+            } else if (currentQuestion === 'failure') {
+                const attempt = evidence.latest_attempt;
+                answer.textContent = attempt && ['failed', 'rejected'].includes(attempt.status)
+                    ? 'Latest collection attempt ' + attempt.status + ' · ' + (attempt.error_code || 'reason unknown')
+                    : 'No recorded failed latest collection attempt. Check market time and source status.';
+            } else {
+                answer.textContent = evidence.change_pct === null
+                    ? 'Change unavailable · ' + evidence.change_reason
+                    : 'Close change ' + evidence.change_pct.toFixed(2) + '% from ' + evidence.observed_start + ' to ' + evidence.market_end + '.';
+            }
+        }
 
+        document.querySelectorAll('[data-question]').forEach(button => {
+            button.addEventListener('click', () => {
+                currentQuestion = button.dataset.question;
+                answerQuestion();
+            });
+        });
+
+        async function loadChart() {
+            const sequence = ++requestSequence;
+            const symbol = document.getElementById('symbol').value;
+            const range = document.getElementById('time_range').value;
+            currentEvidence = null;
+            if (chartInstance) chartInstance.clear();
+            document.getElementById('evidence-answer').textContent = '';
+            document.getElementById('evidence-detail').textContent = '';
+            document.getElementById('run-link').hidden = true;
+            document.getElementById('chart-link').hidden = true;
+            document.getElementById('evidence-status').textContent = 'Loading evidence...';
+            if (!symbol) {
+                setStatus('No symbol available', 'is-error');
+                document.getElementById('evidence-status').textContent = 'No stored data.';
+                return;
+            }
             setLoading(true);
             setStatus('Loading chart...', 'is-loading');
-
-            fetch(url)
-                .then(response => {
-                    return response.json().then(data => {
-                        if (!response.ok) {
-                            throw new Error(data.error || 'Unable to load chart.');
-                        }
-                        return data;
-                    });
-                })
-                .then(data => {
-                    var parsed = (typeof data === 'string') ? JSON.parse(data) : data;
-                    if (!chartInstance) {
-                        chartInstance = echarts.init(document.getElementById('chart'));
-                    }
-                    chartInstance.setOption(parsed, true);
-                    setStatus('Chart loaded', 'is-ready');
-                })
-                .catch(error => {
-                    console.error(error);
-                    setStatus(error.message || 'Failed to load data', 'is-error');
-                })
-                .finally(() => {
-                    setLoading(false);
-                });
+            try {
+                const params = new URLSearchParams({symbol, time_range: range});
+                const response = await fetch('/visual/get_recent_evidence/?' + params);
+                const payload = await response.json();
+                if (sequence !== requestSequence) return;
+                if (!response.ok) throw new Error(payload.error || 'Unable to load data.');
+                const evidence = payload.evidence;
+                currentEvidence = evidence;
+                document.getElementById('chart-link').hidden = false;
+                const option = {
+                    tooltip: {trigger: 'axis', axisPointer: {type: 'cross'}},
+                    legend: {}, dataZoom: [{type: 'inside'}, {type: 'slider'}],
+                    xAxis: {type: 'category', data: payload.points.map(p => p.date)},
+                    yAxis: {type: 'value', scale: true},
+                    series: ['open', 'high', 'low', 'close'].map(field => ({
+                        name: field[0].toUpperCase() + field.slice(1), type: 'line',
+                        data: payload.points.map(p => p[field])
+                    }))
+                };
+                if (!chartInstance) chartInstance = echarts.init(document.getElementById('chart'));
+                chartInstance.setOption(option, true);
+                document.getElementById('evidence-status').textContent =
+                    symbol + ' · ' + evidence.provenance + (evidence.stale ? ' · Observations older than 3 days' : '') +
+                    ' · ' + evidence.sampling.chart_points + ' of ' + evidence.count + ' points';
+                document.getElementById('evidence-detail').textContent = JSON.stringify(evidence, null, 2);
+                const link = document.getElementById('run-link');
+                const run = evidence.snapshot || evidence.latest_attempt;
+                if (run) {
+                    link.href = '/visual/collection/' + encodeURIComponent(run.id) + '/';
+                    link.hidden = false;
+                }
+                answerQuestion();
+                setStatus('Chart loaded', 'is-ready');
+            } catch (error) {
+                if (sequence !== requestSequence) return;
+                currentEvidence = null;
+                document.getElementById('chart-link').hidden = true;
+                if (chartInstance) chartInstance.clear();
+                document.getElementById('evidence-status').textContent = 'Evidence unavailable.';
+                setStatus(error.message || 'Failed to load data', 'is-error');
+            } finally {
+                if (sequence === requestSequence) setLoading(false);
+            }
         }
 
         window.addEventListener('resize', function() {

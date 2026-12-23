@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add a symbol-specific market evidence workbench with consistent chart and snapshot reads.
+- Bound chart payloads with UTC OHLC buckets and expose observed gaps with unknown calendar status.
+- Add an offline failure demo, frozen task evaluation and synthetic benchmark.
+- Keep model and MCP integration disabled pending measured user demand and benefit.
+
 ## 0.3.1 — 2026-12-20
 
 - Add reproducible daily reference-rate quality and local explanation evaluations.

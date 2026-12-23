@@ -5,7 +5,6 @@ import json
 
 from django.db.models import Max, Min
 from django.conf import settings
-from django.utils import timezone as django_timezone
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
@@ -13,8 +12,10 @@ from pyecharts import options as opts
 from pyecharts.charts import Line
 
 from scheduledTask.models import CollectionRun, HistoricalData, RecentData, RecentSnapshot
-from scheduledTask.explanations import explain
 from .forms import HistoricalChartQuery, RecentChartQuery
+from .evidence import read_evidence, run_summary
+from .aggregation import aggregate_ohlc
+from .quality import observed_gaps
 
 
 def _data_page(request, model, template, **extra_context):
@@ -32,28 +33,41 @@ def history_data(request):
 
 
 def recent_data(request):
-    snapshot = RecentSnapshot.objects.select_related("run").filter(pk=1).first()
-    latest = CollectionRun.objects.filter(kind="recent").order_by("-started_at", "-id").first()
-    committed = snapshot.run if snapshot else None
-    # Freshness describes observed market time only. A weekend may legitimately be stale.
-    market_end = committed.results.aggregate(value=Max("market_end"))["value"] if committed else None
-    status = {
-        "snapshot": committed,
-        "market_end": market_end,
-        "stale": bool(market_end and django_timezone.now() - market_end > timedelta(days=3)),
-        "latest_run": latest,
-        "latest_failed": bool(latest and latest.status in {
-            CollectionRun.Status.FAILED, CollectionRun.Status.REJECTED,
-        }),
-    }
-    # Render only application-owned evidence. No model adapter is enabled.
-    facts = {}
-    if committed:
-        facts["committed"] = "The displayed data comes from the last committed run."
-    if status["latest_failed"]:
-        facts["failure"] = "The most recent run did not replace the displayed data."
-    status["explanation"] = [facts[key] for key in explain(facts, "recent-status")]
-    return _data_page(request, RecentData, "recent_data.html", status=status)
+    return _data_page(request, RecentData, "recent_data.html")
+
+
+@require_GET
+def get_recent_evidence(request):
+    form = RecentChartQuery(request.GET)
+    if not form.is_valid():
+        return _invalid_query(form)
+    facts, rows = read_evidence(form.cleaned_data["symbol"], form.cleaned_data["time_range"])
+    if not rows:
+        return JsonResponse({"error": "No data for this symbol."}, status=404)
+    interval = facts["interval"]
+    quality = observed_gaps(rows, interval)
+    # Bound the number of diagnostic intervals sent to the browser.
+    quality["gap_count"] = len(quality["gaps"])
+    quality["gaps"] = quality["gaps"][:20]
+    points = aggregate_ohlc(rows)
+    facts["sampling"] = {"source_points": len(rows), "chart_points": len(points)}
+    facts["observed_quality"] = quality
+    return JsonResponse({"evidence": facts, "points": points})
+
+
+@require_GET
+def get_collection_run(request, run_id):
+    run = CollectionRun.objects.filter(pk=run_id, kind="recent").first()
+    if not run:
+        return JsonResponse({"error": "Run not found."}, status=404)
+    summary = run_summary(run)
+    summary["results"] = list(run.results.order_by("symbol").values(
+        "symbol", "candidate_rows", "written_rows", "market_start", "market_end", "quality", "error_code"
+    ))
+    for result in summary["results"]:
+        if result["error_code"] not in {"", "provider_failed", "not_published", "validation_failed"}:
+            result["error_code"] = "unknown"
+    return JsonResponse(summary)
 
 
 def _invalid_query(form):

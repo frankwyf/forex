@@ -6,14 +6,24 @@
 
 A Django market-data engineering application with validated CSV batch imports, transactional SQLite persistence, and interactive OHLC charts. Explore it offline with deterministic synthetic data.
 
-**Version 0.2.0 · Python 3.12 / 3.13 · Django 5.2 LTS.** This is a local research and learning application under active development. See the [engineering roadmap](docs/roadmap.zh-CN.md) for the work required before production operation.
+**Version 0.4.0 · Python 3.12 / 3.13 · Django 5.2 LTS.** This is a local research and learning application under active development. See the [engineering roadmap](docs/roadmap.zh-CN.md) for the work required before production operation.
 
 [中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md) · [Architecture and data contracts](docs/architecture.md)
+
+## Market evidence workbench
+
+Open /visual/recent/ to inspect a symbol's market time, latest collection attempt,
+and the evidence behind a range change. The chart and evidence share a read
+transaction. Use `python manage.py seed_demo --evidence-scenario` in a new
+synthetic demo database to explore a failed refresh with a retained snapshot.
+
+See the [workbench guide and evaluation](docs/workbench-release.zh-CN.md)
+and [product roadmap](docs/next-stage-roadmap.zh-CN.md).
 
 ## What works
 
 - Historical imports reject missing, malformed, truncated and regressive batches.
-- Recent imports validate all 12 providers before replacing data in a transaction.
+- Recent imports validate all 12 instruments before replacing data in a transaction.
 - Provider or database failures preserve the previously committed dataset.
 - Repeated imports collapse duplicate symbol/timestamp pairs.
 - Historical and recent charts use explicit UTC date filters and JSON errors.
@@ -36,7 +46,7 @@ export DJANGO_DEBUG=True
 export DJANGO_DEMO_MODE=1
 export DJANGO_DB_NAME="$PWD/demo.sqlite3"
 python manage.py migrate --noinput
-python manage.py seed_demo
+python manage.py seed_demo --evidence-scenario
 python manage.py runserver 127.0.0.1:8000 --noreload
 ~~~
 
@@ -55,7 +65,7 @@ $env:DJANGO_DEBUG = "True"
 $env:DJANGO_DEMO_MODE = "1"
 $env:DJANGO_DB_NAME = Join-Path (Get-Location) "demo.sqlite3"
 python manage.py migrate --noinput
-python manage.py seed_demo
+python manage.py seed_demo --evidence-scenario
 python manage.py runserver 127.0.0.1:8000 --noreload
 ~~~
 

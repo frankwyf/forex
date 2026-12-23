@@ -1,6 +1,6 @@
 # Forex Local Visual
 
-Django 外汇、黄金与比特币行情采集及可视化项目。0.2.0 支持离线合成数据演示、完整批次校验、事务替换和跨平台自动测试。
+Django 外汇、黄金与比特币行情采集及可视化项目。0.4.0 支持离线合成数据演示、完整批次校验、事务替换和跨平台自动测试。
 
 ## 本地体验
 
@@ -15,6 +15,8 @@ Django 外汇、黄金与比特币行情采集及可视化项目。0.2.0 支持�
 - [数据契约与架构](architecture.md)
 - [详细升级路线与验收标准](roadmap.zh-CN.md)
 - [贡献指南](../CONTRIBUTING.md)、[安全报告](../SECURITY.md)
-- [0.2.0 发布说明](releases/v0.2.0.md)、[发布流程](releasing.md)
+- [0.4.0 发布说明](releases/v0.4.0.md)、[发布流程](releasing.md)
 
 项目当前用于本地研究和学习。自动化演示与测试不会访问 Yahoo，也不会启动采集服务。代码采用 MIT 协议；真实行情数据受来源条款约束，不随发布包分发。
+
+[Market evidence workbench / 行情证据工作台](workbench-release.zh-CN.md)

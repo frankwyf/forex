@@ -2,12 +2,13 @@
 
 ## Supported Versions
 
-Security fixes target the latest 0.3.x release and the default branch. This is a local research application; public deployment needs a separate security review.
+Security fixes target the latest 0.4.x release and the default branch. This is a local research application; public deployment needs a separate security review.
 
 | Version | Supported |
 | ------- | --------- |
 | main    | Yes       |
-| 0.3.x (latest patch) | Yes |
+| 0.4.x (latest patch) | Yes |
+| 0.3.x | No |
 | 0.2.x | No |
 | 0.1.x | No |
 
