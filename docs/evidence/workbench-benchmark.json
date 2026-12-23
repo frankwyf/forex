@@ -1,0 +1,31 @@
+{
+  "fixture": "synthetic 2-minute UTC observations",
+  "source_points": 21601,
+  "warm_requests": 5,
+  "sqlite_query_plan": "3 0 0 SCAN scheduledTask_recentdata\n25 0 0 USE TEMP B-TREE FOR ORDER BY",
+  "results": {
+    "legacy": {
+      "response_bytes": 2946986,
+      "median_ms": 829.089,
+      "samples_ms": [
+        832.165,
+        829.089,
+        895.006,
+        818.064,
+        822.58
+      ]
+    },
+    "evidence": {
+      "response_bytes": 199396,
+      "median_ms": 117.236,
+      "samples_ms": [
+        117.675,
+        105.988,
+        116.294,
+        117.236,
+        118.875
+      ],
+      "chart_points": 2000
+    }
+  }
+}

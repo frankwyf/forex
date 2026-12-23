@@ -62,6 +62,48 @@ async function main() {
         } finally { window.fetch = original; }
       })()`);
       if (errorState !== "Synthetic error") throw new Error(`${page} error state failed`);
+      if (page === "recent") {
+        await evaluate("loadChart()");
+        await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: false});
+        const narrow = await evaluate(`(() => {
+          const button = document.querySelector('[data-question="failure"]');
+          button.focus(); button.click();
+          return {focused: document.activeElement === button,
+            answer: document.getElementById('evidence-answer').textContent,
+            width: document.documentElement.scrollWidth, viewport: window.innerWidth};
+        })()`);
+        if (!narrow.focused || !narrow.answer.includes('failed') || narrow.width > narrow.viewport)
+          throw new Error('Narrow screen or failure explanation failed: ' + JSON.stringify(narrow));
+        await send("Emulation.clearDeviceMetricsOverride");
+        const race = await evaluate(`(async () => {
+          const original = window.fetch;
+          const symbol = document.getElementById('symbol');
+          const choices = [...symbol.options];
+          if (choices.length < 2) throw new Error('Two symbols required');
+          let release;
+          const first = new Promise(resolve => { release = resolve; });
+          let calls = 0;
+          const actual = original.bind(window);
+          window.fetch = (...args) => ++calls === 1 ? first : actual(...args);
+          try {
+            symbol.value = choices[0].value;
+            const older = loadChart();
+            symbol.value = choices[1].value;
+            await loadChart();
+            release({ok: false, json: async () => ({error: 'Obsolete failure'})});
+            await older;
+            const button = document.querySelector('[data-question="change"]');
+            button.focus();
+            button.click();
+            return {symbol: currentEvidence.symbol, selected: symbol.value,
+              status: document.getElementById('chart-status').textContent,
+              answer: document.getElementById('evidence-answer').textContent,
+              focused: document.activeElement === button};
+          } finally { window.fetch = original; }
+        })()`);
+        if (race.symbol !== race.selected || race.status !== 'Chart loaded' || !race.answer || !race.focused)
+          throw new Error('Recent evidence race or keyboard interaction failed');
+      }
       console.log(`${page}: OHLC, tooltip, zoom and synthetic error verified`);
     }
   } finally {

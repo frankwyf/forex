@@ -1,0 +1,248 @@
+{
+  "tasks": [
+    {
+      "task": "fresh",
+      "correct": true,
+      "milliseconds": 27.503,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 1.175
+    },
+    {
+      "task": "legacy",
+      "correct": true,
+      "milliseconds": 1.145,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.705
+    },
+    {
+      "task": "stale",
+      "correct": true,
+      "milliseconds": 1.134,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.772
+    },
+    {
+      "task": "fresh_btc",
+      "correct": true,
+      "milliseconds": 1.118,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.943
+    },
+    {
+      "task": "failed",
+      "correct": true,
+      "milliseconds": 1.592,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 1.012
+    },
+    {
+      "task": "change",
+      "correct": true,
+      "milliseconds": 1.172,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.79
+    },
+    {
+      "task": "high",
+      "correct": true,
+      "milliseconds": 1.082,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.771
+    },
+    {
+      "task": "low",
+      "correct": true,
+      "milliseconds": 1.054,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.712
+    },
+    {
+      "task": "count",
+      "correct": true,
+      "milliseconds": 1.086,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.784
+    },
+    {
+      "task": "zone",
+      "correct": true,
+      "milliseconds": 1.039,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.704
+    },
+    {
+      "task": "gap",
+      "correct": true,
+      "milliseconds": 1.048,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.675
+    },
+    {
+      "task": "unknown",
+      "correct": true,
+      "milliseconds": 1.076,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.642
+    },
+    {
+      "task": "single",
+      "correct": true,
+      "milliseconds": 1.214,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.926
+    },
+    {
+      "task": "range",
+      "correct": true,
+      "milliseconds": 1.841,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.746
+    },
+    {
+      "task": "window",
+      "correct": true,
+      "milliseconds": 1.073,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.742
+    },
+    {
+      "task": "btc_count",
+      "correct": true,
+      "milliseconds": 1.089,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 0.676
+    },
+    {
+      "task": "btc_change",
+      "correct": true,
+      "milliseconds": 1.027,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.615
+    },
+    {
+      "task": "btc_gap",
+      "correct": true,
+      "milliseconds": 1.079,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.61
+    },
+    {
+      "task": "btc_quality",
+      "correct": true,
+      "milliseconds": 1.013,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.61
+    },
+    {
+      "task": "legacy_quality",
+      "correct": true,
+      "milliseconds": 1.059,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.618
+    },
+    {
+      "task": "legacy_snapshot",
+      "correct": true,
+      "milliseconds": 1.022,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.656
+    },
+    {
+      "task": "legacy_reason",
+      "correct": true,
+      "milliseconds": 1.179,
+      "legacy_available": true,
+      "legacy_correct": true,
+      "legacy_ms": 1.042
+    },
+    {
+      "task": "eur_interval",
+      "correct": true,
+      "milliseconds": 1.466,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.844
+    },
+    {
+      "task": "eur_sampling",
+      "correct": true,
+      "milliseconds": 1.125,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.724
+    },
+    {
+      "task": "eur_gap_status",
+      "correct": true,
+      "milliseconds": 1.269,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.768
+    },
+    {
+      "task": "eur_quality",
+      "correct": true,
+      "milliseconds": 1.111,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.69
+    },
+    {
+      "task": "eur_run",
+      "correct": true,
+      "milliseconds": 1.151,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.683
+    },
+    {
+      "task": "btc_run",
+      "correct": true,
+      "milliseconds": 1.057,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.631
+    },
+    {
+      "task": "legacy_end",
+      "correct": true,
+      "milliseconds": 1.074,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.664
+    },
+    {
+      "task": "failure_reason",
+      "correct": true,
+      "milliseconds": 1.084,
+      "legacy_available": false,
+      "legacy_correct": false,
+      "legacy_ms": 0.841
+    }
+  ],
+  "passed": 30,
+  "total": 30,
+  "legacy_directly_available": 7,
+  "legacy_correct": 7
+}

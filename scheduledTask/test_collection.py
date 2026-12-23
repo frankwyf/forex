@@ -95,8 +95,10 @@ class CollectionTests(TestCase):
         with patch("scheduledTask.collection.timezone.now", return_value=self.now + timedelta(seconds=1)):
             collect_recent_snapshot(lambda: None)
         response = self.client.get("/visual/recent/")
-        self.assertContains(response, "Last successful collection")
-        self.assertContains(response, "latest collection failed")
+        self.assertContains(response, "Market evidence")
+        evidence = self.client.get("/visual/get_recent_evidence/", {"symbol": "EUR/USD"}).json()["evidence"]
+        self.assertEqual(evidence["provenance"], "committed")
+        self.assertEqual(evidence["latest_attempt"]["status"], "rejected")
 
     def test_provider_outcomes_are_recorded_without_raw_errors(self):
         def collector(report, today):
